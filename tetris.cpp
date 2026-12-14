@@ -1,11 +1,21 @@
+// BSCS26084
+
+
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
+
 using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
 int grid[20][10];
+
+int shape[4][4];
+int curRow = 0;
+int curCol = 3;
+int curColor = 1;
+int ticks = 0;
 
 void drawSquare(int row, int col, int r, int g, int b) {
     if (row < 0 || row >= 20 || col < 0 || col >= 10) {
@@ -60,11 +70,83 @@ void drawGrid() {
     }
 }
 
+void newPiece() {
+    int r = 0;
+    while (r < 4) {
+        int c = 0;
+        while (c < 4) {
+            shape[r][c] = 0;
+            c++;
+        }
+        r++;
+    }
 
+    curRow = 0;
+    curCol = 3;
+    curColor = ticks % 7 + 1;
 
+    if (curColor == 1) {
+        shape[1][0] = 1; shape[1][1] = 1; shape[1][2] = 1; shape[1][3] = 1;
+    }
+    else if (curColor == 2) {
+        shape[0][1] = 1; shape[0][2] = 1; shape[1][1] = 1; shape[1][2] = 1;
+    }
+    else if (curColor == 3) {
+        shape[0][1] = 1; shape[1][0] = 1; shape[1][1] = 1; shape[1][2] = 1;
+    }
+    else if (curColor == 4) {
+        shape[0][1] = 1; shape[0][2] = 1; shape[1][0] = 1; shape[1][1] = 1;
+    }
+    else if (curColor == 5) {
+        shape[0][0] = 1; shape[0][1] = 1; shape[1][1] = 1; shape[1][2] = 1;
+    }
+    else if (curColor == 6) {
+        shape[0][0] = 1; shape[1][0] = 1; shape[1][1] = 1; shape[1][2] = 1;
+    }
+    else if (curColor == 7) {
+        shape[0][2] = 1; shape[1][0] = 1; shape[1][1] = 1; shape[1][2] = 1;
+    }
+}
 
+void drawPiece() {
+    int red = 0;
+    int green = 0;
+    int blue = 0;
 
+    if (curColor == 1) {
+        red = 0; green = 220; blue = 220;
+    }
+    else if (curColor == 2) {
+        red = 230; green = 230; blue = 0;
+    }
+    else if (curColor == 3) {
+        red = 170; green = 0; blue = 230;
+    }
+    else if (curColor == 4) {
+        red = 0; green = 220; blue = 0;
+    }
+    else if (curColor == 5) {
+        red = 230; green = 0; blue = 0;
+    }
+    else if (curColor == 6) {
+        red = 0; green = 80; blue = 230;
+    }
+    else if (curColor == 7) {
+        red = 240; green = 140; blue = 0;
+    }
 
+    int r = 0;
+    while (r < 4) {
+        int c = 0;
+        while (c < 4) {
+            if (shape[r][c] == 1) {
+                drawSquare(curRow + r, curCol + c, red, green, blue);
+            }
+            c++;
+        }
+        r++;
+    }
+}
 
 
 
@@ -75,12 +157,19 @@ int main() {
 
     cout << "Q: quit\n";
 
+    newPiece();
     while (display(img, 60)) {
+        ticks++;
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
 
         drawGrid();
+        drawPiece();
+
+        if (is_key_pressed(32)) {
+            newPiece();
+        }
         // Your game goes here.
     }
 
