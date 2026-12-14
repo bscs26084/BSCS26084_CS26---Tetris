@@ -148,7 +148,46 @@ void drawPiece() {
     }
 }
 
+bool Move(int nextRow, int nextCol) {
+    int r = 0;
+    while (r < 4) {
+        int c = 0;
+        while (c < 4) {
+            if (shape[r][c] == 1) {
+                int boardRow = nextRow + r;
+                int boardCol = nextCol + c;
 
+                if (boardCol < 0 || boardCol >= 10 || boardRow >= 20) {
+                    return false;
+                }
+                if (boardRow >= 0 && grid[boardRow][boardCol] != 0) {
+                    return false;
+                }
+            }
+            c++;
+        }
+        r++;
+    }
+    return true;
+}
+
+void placePiece() {
+    int r = 0;
+    while (r < 4) {
+        int c = 0;
+        while (c < 4) {
+            if (shape[r][c] == 1) {
+                int boardRow = curRow + r;
+                int boardCol = curCol + c;
+                if (boardRow >= 0 && boardRow < 20 && boardCol >= 0 && boardCol < 10) {
+                    grid[boardRow][boardCol] = curColor;
+                }
+            }
+            c++;
+        }
+        r++;
+    }
+}
 
 
 int main() {
@@ -158,18 +197,30 @@ int main() {
     cout << "Q: quit\n";
 
     newPiece();
+    double lastFall = 0;
     while (display(img, 60)) {
         ticks++;
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
 
+        if (get_time() - lastFall >= 0.5) {
+            if (Move(curRow + 1, curCol)) {
+                curRow++;
+            }
+            else {
+                placePiece();
+                newPiece();
+                if (!Move(curRow, curCol)) {
+                    cout << "GAME OVER\n";
+                    close_display();
+                }
+            }
+            lastFall = get_time();
+        }
+
         drawGrid();
         drawPiece();
-
-        if (is_key_pressed(32)) {
-            newPiece();
-        }
         // Your game goes here.
     }
 
