@@ -189,29 +189,104 @@ void placePiece() {
     }
 }
 
+void rotatePiece() {
+    if (curColor == 2) {
+        return;
+    }
+
+    int oldShape[4][4];
+    int r = 0;
+    while (r < 4) {
+        int c = 0;
+        while (c < 4) {
+            oldShape[r][c] = shape[r][c];
+            c++;
+        }
+        r++;
+    }
+
+    r = 0;
+    while (r < 4) {
+        int c = 0;
+        while (c < 4) {
+            shape[c][3 - r] = oldShape[r][c];
+            c++;
+        }
+        r++;
+    }
+
+    if (!Move(curRow, curCol)) {
+        r = 0;
+        while (r < 4) {
+            int c = 0;
+            while (c < 4) {
+                shape[r][c] = oldShape[r][c];
+                c++;
+            }
+            r++;
+        }
+    }
+}
 
 int main() {
     img.W = 300;
     img.H = 600;
 
+    cout << "Press A/D or Left/Right: move | S or Down: drop | W or Up: rotate\n";
     cout << "Q: quit\n";
 
     newPiece();
     double lastFall = 0;
-    while (display(img, 60)) {
+    double lastMove = 0;
+
+    while (display(img, 60)) 
+    {
         ticks++;
-        if (is_key_pressed('Q')) {
+        if (is_key_pressed('Q')) 
+        {
             close_display();   // display() returns false next time, so the loop ends
         }
 
-        if (get_time() - lastFall >= 0.5) {
-            if (Move(curRow + 1, curCol)) {
+        if (get_time() - lastMove >= 0.09) {
+            if (is_key_down('A') || is_key_down(263)) { 
+                if (Move(curRow, curCol - 1)) {
+                    curCol--;
+                    lastMove = get_time();
+                }
+            }
+            if (is_key_down('D') || is_key_down(262)) {  
+                if (Move(curRow, curCol + 1)) {
+                    curCol++;
+                    lastMove = get_time();
+                }
+            }
+            if (is_key_down('S') || is_key_down(264)) {  
+                if (Move(curRow + 1, curCol)) {
+                    curRow++;
+                    lastFall = get_time();
+                    lastMove = get_time();
+                }
+            }
+        }
+
+        if (is_key_pressed('W') || is_key_pressed(265)) {  
+            rotatePiece();
+        }
+
+
+
+        if (get_time() - lastFall >= 0.5) 
+        {
+            if (Move(curRow + 1, curCol)) 
+            {
                 curRow++;
             }
-            else {
+            else 
+            {
                 placePiece();
                 newPiece();
-                if (!Move(curRow, curCol)) {
+                if (!Move(curRow, curCol)) 
+                {
                     cout << "GAME OVER\n";
                     close_display();
                 }
