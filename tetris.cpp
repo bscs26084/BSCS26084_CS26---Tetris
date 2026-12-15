@@ -16,6 +16,7 @@ int curRow = 0;
 int curCol = 3;
 int curColor = 1;
 int ticks = 0;
+int score = 0;
 
 void drawSquare(int row, int col, int r, int g, int b) {
     if (row < 0 || row >= 20 || col < 0 || col >= 10) {
@@ -228,8 +229,109 @@ void rotatePiece() {
     }
 }
 
+
+void clearLines() {
+    int row = 19;
+    while (row >= 0) {
+        bool full = true;
+        int col = 0;
+        while (col < 10) {
+            if (grid[row][col] == 0) {
+                full = false;
+            }
+            col++;
+        }
+
+        if (full) {
+            int r = row;
+            while (r > 0) {
+                int c = 0;
+                while (c < 10) {
+                    grid[r][c] = grid[r - 1][c];
+                    c++;
+                }
+                r--;
+            }
+
+            int c = 0;
+            while (c < 10) {
+                grid[0][c] = 0;
+                c++;
+            }
+
+            score = score + 100;
+            cout << "Score: " << score << "\n";
+        }
+        else {
+            row--;
+        }
+    }
+}
+
+void drawRect(int startX, int startY, int w, int h, int r, int g, int b) {
+    int y = startY;
+    while (y < startY + h) {
+        int x = startX;
+        while (x < startX + w) {
+            if (x >= 0 && x < img.W && y >= 0 && y < img.H) {
+                img.pic[y][x][0] = r;
+                img.pic[y][x][1] = g;
+                img.pic[y][x][2] = b;
+            }
+            x++;
+        }
+        y++;
+    }
+}
+
+void drawDigit(int d, int x, int y) {
+    // Draws a number (0-9) like a digital clock using 7 bars
+    if (d != 1 && d != 4) {
+        drawRect(x, y, 24, 4, 240, 220, 50);          // Top
+    }
+    if (d != 0 && d != 1 && d != 7) {
+        drawRect(x, y + 20, 24, 4, 240, 220, 50);     // Middle
+    }
+    if (d != 1 && d != 4 && d != 7) {
+        drawRect(x, y + 40, 24, 4, 240, 220, 50);     // Bottom
+    }
+    if (d == 0 || d == 4 || d == 5 || d == 6 || d == 8 || d == 9) {
+        drawRect(x, y, 4, 24, 240, 220, 50);          // Top-left
+    }
+    if (d != 5 && d != 6) {
+        drawRect(x + 20, y, 4, 24, 240, 220, 50);     // Top-right
+    }
+    if (d == 0 || d == 2 || d == 6 || d == 8) {
+        drawRect(x, y + 20, 4, 24, 240, 220, 50);     // Bottom-left
+    }
+    if (d != 2) {
+        drawRect(x + 20, y + 20, 4, 24, 240, 220, 50); // Bottom-right
+    }
+}
+
+void drawScorePanel() {
+    drawRect(300, 0, 300, 600, 20, 20, 25);   // Dark panel background
+    drawRect(300, 0, 4, 600, 90, 90, 100);    // Vertical divider line
+    drawRect(340, 80, 220, 100, 35, 35, 45);  // Score box
+
+    if (score == 0) {
+        drawDigit(0, 515, 108);
+        return;
+    }
+
+    int temp = score;
+    int x = 515;
+    while (temp > 0) {
+        int d = temp % 10;
+        drawDigit(d, x, 108);
+        temp = temp / 10;
+        x = x - 34;
+    }
+}
+
+
 int main() {
-    img.W = 300;
+    img.W = 600;
     img.H = 600;
 
     cout << "Press A/D or Left/Right: move | S or Down: drop | W or Up: rotate\n";
@@ -281,13 +383,14 @@ int main() {
             {
                 curRow++;
             }
-            else 
+            else
             {
                 placePiece();
+                clearLines();
                 newPiece();
-                if (!Move(curRow, curCol)) 
+                if (!Move(curRow, curCol))
                 {
-                    cout << "GAME OVER\n";
+                    cout << "GAME OVER | Final Score: " << score << "\n";
                     close_display();
                 }
             }
@@ -296,6 +399,7 @@ int main() {
 
         drawGrid();
         drawPiece();
+        drawScorePanel();
         // Your game goes here.
     }
 
